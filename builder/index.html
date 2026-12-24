@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' file:; font-src 'self' file:; style-src 'self' file:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"
+    />
+    <title>Recall Type</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="learn.js"></script>
+    <script defer src="font.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body spellcheck="false" autocorrect="off" autocapitalize="off">
+    <header>
+      <h1>Recall Type</h1>
+      <span>Local font builder</span>
+    </header>
+    <main>
+      <section id="intro">
+        <textarea class="proof" aria-label="Try the example font" spellcheck="false" autocomplete="off">
+I will e-mail you
+the details.
+
+Thank you,</textarea>
+        <div>
+          <h2>Make it yours</h2>
+          <p>
+            Change “I will e-mail” to “I’ll email” in the example. Watch the blue marks disappear.
+          </p>
+          <p>
+            Open <strong>Recall.ttf</strong> from the folder you downloaded to replace these rules with
+            your own.
+          </p>
+          <noscript><p>Enable JavaScript to build a new font. The example works without it.</p></noscript>
+          <button class="primary" id="open" hidden>Open Recall.ttf</button>
+          <input type="file" id="file" hidden accept=".ttf,font/ttf" />
+          <p class="note" id="loadError" role="alert"></p>
+        </div>
+      </section>
+      <section id="builder" hidden>
+        <div class="tools">
+          <div role="group" aria-label="Rule source">
+            <button data-mode="writing" aria-pressed="true">Writing sample</button>
+            <button data-mode="guide" aria-pressed="false">Style guide</button>
+          </div>
+          <div>
+            <button id="clear">Clear</button>
+            <button id="example">Load example</button>
+          </div>
+        </div>
+        <div class="columns">
+          <div class="writing">
+            <textarea
+              id="source"
+              aria-label="Your writing or style guide"
+              aria-describedby="hint"
+              autocomplete="off"
+            ></textarea>
+            <p class="note" id="hint"></p>
+          </div>
+          <div class="preferences">
+            <div class="row">
+              <h2>Writing rules</h2>
+              <button id="toggle">Deselect all</button>
+            </div>
+            <div id="rules"></div>
+            <p class="note" id="notes" role="status"></p>
+            <form id="manual" autocomplete="off">
+              <input id="from" placeholder="Flag" aria-label="Words to flag" maxlength="30" required />
+              <input
+                id="to"
+                placeholder="Prefer"
+                aria-label="Preferred wording"
+                maxlength="30"
+                required
+              />
+              <button type="submit">Add rule</button>
+            </form>
+            <p class="note" id="ruleError" role="alert"></p>
+            <label class="starter"
+              ><input type="checkbox" id="starter" /> Include 240 common checks</label
+            >
+          </div>
+        </div>
+        <div class="test">
+          <div class="row">
+            <label for="preview">Try your font</label>
+            <button id="reset">Reset text</button>
+          </div>
+          <textarea
+            class="proof"
+            id="preview"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Type a phrase you want to check."
+          ></textarea>
+        </div>
+        <div class="export">
+          <div>
+            <output id="status" aria-live="polite"></output>
+            <p class="note">Anyone with the font can read the rules you select.</p>
+          </div>
+          <button class="primary" id="save" disabled>Download .ttf</button>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span>Your writing stays in this tab.</span>
+      <a href="OFL.txt">Font license</a>
+    </footer>
+  </body>
+</html>
