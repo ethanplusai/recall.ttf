@@ -223,7 +223,7 @@ const RecallFont = (() => {
     tables.set('name', names(tables.get('name'), family));
     tables.set('GSUB', substitutions(tables.get('GSUB'), rules, starter));
     tables.set('RCLL', metadata);
-    return { family, bytes: pack(tables) };
+    return { family, bytes: pack(tables), rules };
   }
 
   // Glyph IDs from Recall.ttf's cmap, word-boundary coverage (including

@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="style.css" />
     <script defer src="learn.js"></script>
     <script defer src="font.js"></script>
+    <script defer src="correct.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body spellcheck="false" autocorrect="off" autocapitalize="off">
@@ -88,7 +89,11 @@ Thank you,</textarea>
         <div class="test">
           <div class="row">
             <label for="preview">Try your font</label>
-            <button id="reset">Reset text</button>
+            <div class="preview-actions">
+              <label><input id="auto" type="checkbox" disabled /> Auto-correct</label>
+              <button id="undo" hidden>Undo</button>
+              <button id="reset">Reset text</button>
+            </div>
           </div>
           <textarea
             class="proof"
