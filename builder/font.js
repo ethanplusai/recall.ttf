@@ -201,7 +201,7 @@ const RecallFont = (() => {
     return result;
   }
 
-  function compile(base, pairs, starter = false) {
+  function normalizeRules(pairs) {
     if (pairs.length > limit) throw Error('Choose up to 24 personal rules.');
     const rules = pairs.map((pair) => {
       const issue = validate(pair);
@@ -212,6 +212,51 @@ const RecallFont = (() => {
       throw Error('Choose one preference per phrase.');
     if (rules.some((a) => rules.some((b) => a.to === b.from)))
       throw Error('A preferred phrase is also flagged. Deselect one of the conflicting rules.');
+    return rules;
+  }
+
+  // The preview and the offline writer both use the pairs in the TTF.
+  function readRules(input) {
+    const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
+    const invalid = () => {
+      throw Error('Choose a Recall TTF with valid rules.');
+    };
+    if (bytes.length < 28 || bytes.length > 8 * 1024 * 1024 || view(bytes).getUint32(0) !== 0x10000)
+      invalid();
+    const count = read(bytes, 4);
+    const directoryEnd = 12 + count * 16;
+    if (count > 256 || directoryEnd > bytes.length) invalid();
+    const data = view(bytes);
+    let profile;
+    for (let p = 12; p < directoryEnd; p += 16) {
+      if (data.getUint32(p) !== 0x52434c4c) continue; // RCLL
+      const offset = data.getUint32(p + 8);
+      const length = data.getUint32(p + 12);
+      if (
+        profile ||
+        offset < directoryEnd ||
+        offset % 4 ||
+        !length ||
+        length > 8192 ||
+        offset + length > bytes.length
+      )
+        invalid();
+      try {
+        profile = JSON.parse(
+          new TextDecoder('utf-8', { fatal: true }).decode(bytes.subarray(offset, offset + length)),
+        );
+      } catch {
+        invalid();
+      }
+      if (profile?.version !== 1 || !Array.isArray(profile.rules) || profile.rules.some((pair) => !pair))
+        invalid();
+    }
+    if (!profile) invalid();
+    return normalizeRules(profile.rules);
+  }
+
+  function compile(base, pairs, starter = false) {
+    const rules = normalizeRules(pairs);
     if (!starter && !rules.length) throw Error('Choose a rule or enable the starter checks.');
     const tables = unpack(new Uint8Array(base));
     const meta = { version: 1, rules };
@@ -223,7 +268,8 @@ const RecallFont = (() => {
     tables.set('name', names(tables.get('name'), family));
     tables.set('GSUB', substitutions(tables.get('GSUB'), rules, starter));
     tables.set('RCLL', metadata);
-    return { family, bytes: pack(tables), rules };
+    const bytes = pack(tables);
+    return { family, bytes, rules: readRules(bytes) };
   }
 
   // Glyph IDs from Recall.ttf's cmap, word-boundary coverage (including
@@ -316,6 +362,6 @@ const RecallFont = (() => {
 ],
   };
 
-  return { compile, validate, limit, checkTemplate };
+  return { compile, validate, limit, checkTemplate, readRules };
 })();
 if (typeof module !== 'undefined') module.exports = RecallFont;

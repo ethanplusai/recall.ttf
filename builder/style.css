@@ -296,13 +296,36 @@ form button {
   gap: 8px;
   cursor: pointer;
 }
-#preview {
+.preview-area {
+  position: relative;
+  margin-top: 12px;
+}
+#preview,
+#feedback {
   font:
     400 clamp(26px, 3.8vw, 42px) / 1.42 system-ui,
     sans-serif;
-  font-feature-settings: 'rlig' 1;
-  margin-top: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+#preview {
   height: 3em;
+}
+/* Match the textarea's layout and draw only the green confirmation lines. */
+#feedback {
+  position: absolute;
+  max-width: 100%;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+  color: transparent;
+  font-feature-settings: 'rlig' 0;
+}
+#feedback span {
+  text-decoration: underline solid #0b985f max(2px, 0.065em);
+  text-underline-offset: 0.21em;
+  text-decoration-skip-ink: none;
 }
 .export {
   padding: 20px 0;

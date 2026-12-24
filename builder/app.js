@@ -25,7 +25,7 @@ let face;
 let revision = 0;
 let timer;
 let previewEdited = false;
-const corrections = RecallCorrect.attach($('preview'), $('auto'), $('undo'));
+const corrections = RecallCorrect.attach($('preview'), $('auto'), $('undo'), $('feedback'));
 
 $('open').hidden = false;
 $('open').onclick = () => $('file').click();
@@ -99,7 +99,7 @@ async function render() {
   if (!previewEdited) resetPreview();
   try {
     const font = compile(template, picked, $('starter').checked);
-    // The preview uses the same bytes as the download. No text overlays.
+    // The font supplies the blue marks. Green lines show edits made by the preview.
     const loaded = await new FontFace('Preview' + current, font.bytes).load();
     if (current !== revision) return;
     document.fonts.add(loaded);
