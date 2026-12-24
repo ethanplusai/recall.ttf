@@ -53,7 +53,7 @@ h1 {
   letter-spacing: -0.06em;
 }
 h2,
-.test label {
+.test label[for="preview"] {
   font: 600 17px/1.4 system-ui;
   letter-spacing: -0.035em;
 }
@@ -279,6 +279,22 @@ form button {
 }
 .test {
   padding: 18px 0 22px;
+}
+.test .row,
+.preview-actions {
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.preview-actions,
+.preview-actions label {
+  display: flex;
+  align-items: center;
+}
+.preview-actions label {
+  font-size: 14px;
+  color: var(--muted);
+  gap: 8px;
+  cursor: pointer;
 }
 #preview {
   font:

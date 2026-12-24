@@ -25,6 +25,7 @@ let face;
 let revision = 0;
 let timer;
 let previewEdited = false;
+const corrections = RecallCorrect.attach($('preview'), $('auto'), $('undo'));
 
 $('open').hidden = false;
 $('open').onclick = () => $('file').click();
@@ -68,7 +69,10 @@ function resetPreview() {
         .map((rule) => rule.from)
         .join('   ') || ($('starter').checked ? 'I spent a hour fixing the the link.' : '');
 }
-$('reset').onclick = resetPreview;
+$('reset').onclick = () => {
+  resetPreview();
+  corrections.schedule();
+};
 $('preview').oninput = () => {
   previewEdited = true;
 };
@@ -76,6 +80,7 @@ $('preview').oninput = () => {
 function invalidate() {
   revision++;
   build = null;
+  corrections.setRules([]);
   $('save').disabled = true;
   $('status').classList.remove('error');
   $('status').textContent = 'Preparing font…';
@@ -101,6 +106,7 @@ async function render() {
     face = loaded;
     $('preview').style.fontFamily = face.family;
     build = font;
+    corrections.setRules(font.rules);
     $('status').textContent = font.family + ' · ' + Math.ceil(font.bytes.length / 1024) + ' KB';
     $('save').disabled = false;
   } catch (error) {
